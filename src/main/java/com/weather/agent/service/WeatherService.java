@@ -6,14 +6,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.TimeoutException;
 
 /**
  * 天气查询服务（调用和风天气 API）
@@ -95,7 +99,7 @@ public class WeatherService {
      * 获取城市 ID（简化版，实际需要调用城市搜索 API）
      */
     private String getCityId(String cityName) {
-        // 简化映射，实际应该调用 https://geoapi.qweather.com/v2/city/lookup
+        // 简化映射，实际应该调用API，文档： https://dev.qweather.com/docs/api/geoapi/city-lookup/
         Map<String, String> cityMap = new HashMap<>();
         cityMap.put("北京", "101010100");
         cityMap.put("上海", "101020100");
